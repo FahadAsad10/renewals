@@ -1,4 +1,4 @@
-// A stand-in for the AWS API, used only on the demo copy (GitHub Pages).
+// A stand-in for the real API, used only on the demo copy (GitHub Pages).
 // Same routes and answers as src/renewals/handler.py, kept in localStorage.
 (function () {
   const KINDS = {

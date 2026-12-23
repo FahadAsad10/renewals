@@ -65,10 +65,12 @@
     if (v.email_state === "none") st.textContent = "No email yet. Add one and reminders go there.";
     else if (v.email_state === "verified") { st.textContent = "Reminders go to " + v.email + "."; st.classList.add("state-ok"); }
     else if (v.email_state === "pending") { st.textContent = "Check " + v.email + " for a message from Amazon Web Services and click the link in it. Until then no reminders can reach you."; st.classList.add("state-wait"); }
-    else if (v.email_state === "demo") st.textContent = "In the demo no email is sent. On AWS reminders would go to " + v.email + ".";
+    else if (v.email_state === "on") { st.textContent = "Reminders go to " + v.email + "."; st.classList.add("state-ok"); }
+    else if (v.email_state === "off") { st.textContent = "Email isn't set up on this server yet, so nothing goes to " + v.email + ". The calendar link below still works."; st.classList.add("state-wait"); }
+    else if (v.email_state === "demo") st.textContent = "In the demo no email is sent. In the full version reminders go to " + v.email + ".";
     else st.textContent = "Email reminders are switched off on this server.";
     $("privUrl").value = privateUrl();
-    $("icsUrl").value = LIVE ? icsUrl() : "Available on the AWS version";
+    $("icsUrl").value = LIVE ? icsUrl() : "Available in the full version";
   }
 
   async function refresh() {

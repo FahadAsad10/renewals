@@ -21,7 +21,48 @@ at sensible times before each one runs out. There is also a calendar feed for yo
 - A calendar feed (`.ics`) you can subscribe to in Google or Apple Calendar.
 - Delete the list and your email address is gone with it.
 
-## How it runs on AWS
+## Run it for free on Cloudflare
+
+There are two versions in this repository: the original for AWS (Python, `src/`, `template.yaml`) and a port for [Cloudflare Workers](https://developers.cloudflare.com/workers/) (TypeScript, `cloudflare/`), whose free plan needs no card. Both serve the same page from `src/*/static/`.
+
+Everything is one Worker:
+
+```
+browser ──> Worker: page (static files) + JSON API ──> D1 (SQLite): lists, items
+Cron Trigger, daily 07:00 UTC ──> same Worker: reminder job ──> D1 (what's due) ──> Brevo (one email per list)
+```
+
+- `items.next_reminder` is indexed, so the daily job reads only what is due (and three days back, to catch up
+  on a missed run). After a reminder goes out the item moves to its next date.
+- The 50-items cap is checked inside the same `INSERT`, so two quick adds can't get past it.
+- Cloudflare's own free email only reaches addresses you have verified, so reminders go through Brevo's free plan.
+
+### Deploy it on Cloudflare
+
+1. Make a free Cloudflare account at [dash.cloudflare.com/sign-up](https://dash.cloudflare.com/sign-up) and open
+   **Workers & Pages** once, so it gives you a `workers.dev` address.
+2. Create an API token: **My Profile > API Tokens > Create Token**, template **Edit Cloudflare Workers**,
+   and add the permission **Account > D1 > Edit**.
+3. In this repository on GitHub: **Settings > Secrets and variables > Actions > New repository secret**,
+   name `CLOUDFLARE_API_TOKEN`, paste the token.
+4. Run **Actions > Deploy to Cloudflare > Run workflow**. The first run creates the database.
+   The run's summary shows the app's address.
+
+Email is optional. Without it the app works and says so on the page. To turn it on, make a free
+[Brevo](https://www.brevo.com/) account (300 emails a day), verify the sender address there, and add two more
+secrets: `BREVO_API_KEY` and `MAIL_FROM` (that sender address). Run the workflow again.
+
+Or from your own machine: `cd cloudflare && npm ci && npx wrangler login && npx wrangler deploy`.
+
+### Test it
+
+```bash
+cd cloudflare && npm ci
+npx vitest run        # 15 tests against a SQLite stand-in for D1
+node test/smoke.mjs   # starts wrangler dev (the real Workers runtime) and drives it over HTTP
+```
+
+## The AWS version
 
 ```
 browser ──> API Gateway (HTTP API) ──> Lambda: web page + JSON API ──> DynamoDB
@@ -44,7 +85,7 @@ CloudWatch alarm on Lambda errors ──> SNS ──> my inbox
   The HTTP API is throttled at 10 requests a second so a bot can't run up a bill.
 - **The key** to a list is stored as a SHA-256 hash and checked with a constant-time compare.
 
-## Deploy it
+## Deploy it on AWS
 
 You need an AWS account. Open **CloudShell** in the AWS console (it already has git and the SAM CLI) and run:
 
@@ -56,7 +97,7 @@ bash scripts/deploy.sh you@example.com
 `you@example.com` is the address the reminders come from. SES emails it a link; click it once.
 The script prints the app's URL when it's done. To remove everything: `sam delete --stack-name renewals`.
 
-## Run it locally
+## Run the AWS version locally
 
 No AWS account needed. [moto](https://github.com/getmoto/moto) stands in for DynamoDB and SES.
 
@@ -76,6 +117,7 @@ src/renewals/reminders.py   the daily job
 src/renewals/mailer.py      SES
 src/renewals/static/        the page (plain HTML, CSS and JS)
 template.yaml               everything on AWS, as one SAM template
+cloudflare/                 the same app as one Cloudflare Worker (TypeScript, D1, Cron Triggers)
 ```
 
 ## License

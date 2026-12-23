@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "renewals",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // The page is the same static folder the AWS version and the GitHub Pages demo use.
+  "assets": {
+    "directory": "../src/renewals/static",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/index.html", "/api/*"]
+  },
+  // No database_id: the first deploy creates the database and links it.
+  "d1_databases": [{ "binding": "DB", "database_name": "renewals" }],
+  // 07:00 UTC is 8:00 in Rome in winter and 9:00 in summer.
+  "triggers": { "crons": ["0 7 * * *"] },
+  "vars": { "MAIL_FROM_NAME": "Renewals" },
+  "observability": { "enabled": true }
+}
