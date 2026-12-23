@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-mode="demo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Renewals: get an email before your documents expire</title>
+<meta name="description" content="Add your permesso, passport, insurance and subscriptions. Get an email before each one runs out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./">Renewals</a>
+    <span class="where" id="where"></span>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="demo-note" id="demoNote" hidden>
+    This is the demo copy. Everything stays in your browser and no emails go out.
+    The real one runs on AWS (Lambda, DynamoDB, SES). <a href="https://github.com/FahadAsad10/renewals">Code on GitHub</a>.
+  </p>
+
+  <section id="welcome" class="welcome" hidden>
+    <h1>Get an email <em>before</em> your documents expire.</h1>
+    <p class="lede">The permesso, the passport, the car insurance, the free trial that turns into a payment:
+      the dates sit on cards in a drawer until it's nearly too late. Put them here once.
+      You get an email at sensible times before each one, and a calendar feed if you want it in your phone.</p>
+    <form id="startForm" class="start">
+      <label for="startEmail">Email for reminders <span class="opt">(you can add it later)</span></label>
+      <div class="row">
+        <input id="startEmail" type="email" placeholder="you@example.com" autocomplete="email">
+        <button class="primary" type="submit">Start my list</button>
+      </div>
+      <p class="small">No account and no password. You get a private link to your list; keep it somewhere safe.</p>
+    </form>
+  </section>
+
+  <section id="board" hidden>
+    <div class="board">
+      <div class="col-main">
+        <div class="heading-row">
+          <h1 class="h-list">What's coming up</h1>
+          <span class="today mono" id="today"></span>
+        </div>
+        <ol class="items" id="items"></ol>
+        <p class="empty" id="empty" hidden>Nothing here yet. Add the first thing that expires below.</p>
+
+        <form id="itemForm" class="item-form">
+          <h2 id="formTitle">Add something that expires</h2>
+          <input type="hidden" id="editId">
+          <div class="grid">
+            <label>What is it
+              <input id="fTitle" required maxlength="80" placeholder="My permesso di soggiorno">
+            </label>
+            <label>Kind
+              <select id="fKind"></select>
+            </label>
+            <label>Expires on
+              <input id="fDate" type="date" required>
+            </label>
+            <label>Remind me (days before)
+              <input id="fLeads" placeholder="90, 60, 30, 7" inputmode="numeric">
+            </label>
+          </div>
+          <label>Notes <span class="opt">(optional)</span>
+            <textarea id="fNotes" maxlength="500" rows="2" placeholder="Book the Poste kit and the Questura appointment"></textarea>
+          </label>
+          <div class="actions">
+            <button class="primary" type="submit" id="saveBtn">Add it</button>
+            <button type="button" class="ghost" id="cancelEdit" hidden>Cancel</button>
+            <span class="msg" id="formMsg" role="status"></span>
+          </div>
+        </form>
+      </div>
+
+      <aside class="col-side">
+        <div class="box">
+          <h3>Email reminders</h3>
+          <p id="emailState" class="small"></p>
+          <form id="emailForm" class="row tight">
+            <input id="emailInput" type="email" placeholder="you@example.com" autocomplete="email">
+            <button type="submit">Save</button>
+          </form>
+        </div>
+        <div class="box">
+          <h3>In your calendar</h3>
+          <p class="small">Subscribe to this feed in Google Calendar or Apple Calendar. It updates when you change the list.</p>
+          <div class="copy"><input id="icsUrl" readonly><button type="button" data-copy="icsUrl">Copy</button></div>
+        </div>
+        <div class="box">
+          <h3>Your private link</h3>
+          <p class="small">Anyone with this link can see and edit your list. Bookmark it, or save it in your notes.</p>
+          <div class="copy"><input id="privUrl" readonly><button type="button" data-copy="privUrl">Copy</button></div>
+        </div>
+        <p class="note-hand">the permesso one is the one that matters</p>
+        <button type="button" class="danger" id="deleteList">Delete my list and email</button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>Made by <a href="https://fahadasad10.github.io/">Fahad Asad</a>. Runs on AWS Lambda, API Gateway, DynamoDB, EventBridge Scheduler and SES.</span>
+</footer>
+
+<template id="itemTpl">
+  <li class="item">
+    <div class="left">
+      <div class="days mono"></div>
+      <div class="days-label"></div>
+    </div>
+    <div class="mid">
+      <div class="title"></div>
+      <div class="meta"></div>
+      <div class="notes"></div>
+    </div>
+    <div class="right">
+      <button type="button" class="ghost small-btn" data-act="renewed">Renewed it</button>
+      <button type="button" class="ghost small-btn" data-act="edit">Edit</button>
+      <button type="button" class="ghost small-btn" data-act="delete">Delete</button>
+    </div>
+  </li>
+</template>
+
+<script src="demo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
