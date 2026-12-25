@@ -6,6 +6,8 @@ The permesso di soggiorno, the passport, the car insurance, the free trial that 
 The dates sit on cards in a drawer until it's nearly too late. You put them in Renewals once, and it emails you
 at sensible times before each one runs out. There is also a calendar feed for your phone.
 
+**Live:** https://renewals.m-fahadasadshaikh.workers.dev (runs on Cloudflare Workers' free plan)
+
 **Try the demo:** https://fahadasad10.github.io/renewals/ (runs in your browser, sends no email)
 
 ![The list, with what expires next at the top](docs/list.png)
